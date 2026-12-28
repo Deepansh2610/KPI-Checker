@@ -1,8 +1,21 @@
 # TeamPulse — project handoff
 
-Last updated: December 28, 2026, 21:08 IST (+05:30).
+Last updated: December 28, 2026, after the dashboard UI cleanup.
 
 This is the starting point for a new agent session. Read this file, then `README.md`, then the source relevant to the next request. This document records the implementation and verification performed in the original conversation; inspect the live workspace before assuming that deployment, Git, process, or browser state is still the same.
+
+## Latest implementation update — simplified dashboard UI
+
+This section supersedes older descriptions of navigation, demo, management forms, filtering, and browser verification below.
+
+- User requested removal of unnecessary UI tabs and items. Replaced the sidebar layout with a single focused dashboard: small brand/date header, title and Refresh button, three plain summary counts, and four-column table (person, latest KPI date, status, original-sheet link).
+- Removed sidebar and duplicate Overview/KPI sheets/Team members views, workspace/profile placeholders, help dialog, decorative charts and promotional text, insight banner, status tabs, search, department filter/column, selection/bulk removal, demo actions, and add/edit/import/delete forms. Removed their unused JavaScript and CSS rather than hiding them. Backend APIs were preserved.
+- Preserved all seven built-in connections, existing localStorage metadata/settings, strict age > 3 freshness rule, cached dates on errors, automatic/manual refresh, and original links opening safely in new tabs. Missing dates show a neutral checking status instead of an invented date. Previously saved upload snapshots remain visible and labelled; no upload controls remain.
+- `public/index.html`, `public/styles.css`, and `public/app.js` now implement the compact page. System fonts remove external font dependencies. Mobile CSS stacks table rows into cards; keyboard focus, table headings, reduced-motion preference, and live refresh messages are supported.
+- Verification: browser JavaScript syntax and `git diff --check` passed. Approved `npm.cmd test` run: **22 passed, 0 failed, 2 skipped** (optional sample workbook absent). Initial sandbox run hit Node `spawn EPERM`. The sample workbook and its lock file were already deleted in the user's working tree at the start of this request; those deletions were not changed.
+- Actual browser check on `http://localhost:3140` loaded all seven real Google tabs successfully, displayed latest dates and freshness statuses, and had no captured console errors. Manual Refresh disabled during the request and re-enabled afterward. All seven links have `target=_blank` and `rel=noopener noreferrer`. At verification, four sheets were current and three outdated (7, 10, and 14 days); these are observations for December 28, 2026, not hardcoded data.
+- An older server on port 3000 serves current static files but lacks the `/team.js` route in its running backend, causing module loading to fail there. Left that existing process alone and started the current server on port **3140** for verification. A future session should check process/port state and restart the intended development server if needed.
+- Updated README. No deployment was performed; redeploy on Vercel to publish the cleanup. Shared roster changes remain code-driven in `public/team.js`.
 
 ## Latest implementation update — built-in team connections
 
