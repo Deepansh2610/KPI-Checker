@@ -1,0 +1,10 @@
+node_modules
+.git
+.env
+.env.*
+test
+test-results
+sample-KPI.xlsx
+~$*.xlsx
+*.log
+README.md
