@@ -23,7 +23,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405, { Allow: 'GET, HEAD' }); return res.end(); }
-    const files = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/styles.css': 'styles.css', '/kpi.js': 'kpi.js', '/favicon.svg': 'favicon.svg' };
+    const files = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/styles.css': 'styles.css', '/kpi.js': 'kpi.js', '/team.js': 'team.js', '/favicon.svg': 'favicon.svg' };
     if (!files[url.pathname]) { res.writeHead(404); return res.end('Not found'); }
     const filename = path.join(root, files[url.pathname]);
     const data = await readFile(filename);

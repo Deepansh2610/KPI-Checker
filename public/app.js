@@ -1,4 +1,5 @@
 import { latestDate, ageInDays, parseDate } from './kpi.js';
+import { withTeamConnections } from './team.js';
 
 const icons = {
   dashboard: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -31,17 +32,17 @@ function validLink(value) { try { const u = new URL(value); return u.protocol ==
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { demo: true, sheets: demoData() };
+    if (!raw) return withTeamConnections();
     const stored = JSON.parse(raw);
     if (!stored || !Array.isArray(stored.sheets) || typeof stored.demo !== 'boolean') throw new Error();
-    stored.sheets = stored.sheets.filter(s => s && typeof s.id === 'string' && typeof s.name === 'string' && typeof s.department === 'string' && ['google', 'csv', 'xlsx', 'demo'].includes(s.source) && (s.source === 'demo' || validLink(s.url)) && parseDate(s.latest));
-    return stored;
-  } catch { storageWarning = true; return { demo: false, sheets: [] }; }
+    stored.sheets = stored.sheets.filter(s => s && typeof s.id === 'string' && typeof s.name === 'string' && typeof s.department === 'string' && ['google', 'csv', 'xlsx', 'demo'].includes(s.source) && (s.source === 'demo' || validLink(s.url)) && (parseDate(s.latest) || (s.source === 'google' && s.latest == null)));
+    return withTeamConnections(stored);
+  } catch { storageWarning = true; return withTeamConnections(); }
 }
 let state = load();
 function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { toast('Browser storage is unavailable. Keep this tab open; changes cannot be saved.'); } }
 function toast(message) { clearTimeout(toastTimer); $('#toast').textContent = message; $('#toast').hidden = false; toastTimer = setTimeout(() => $('#toast').hidden = true, 6500); }
-const dateLabel = iso => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const dateLabel = iso => iso ? new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not checked yet';
 function status(s) { if (s.error) return 'error'; const age = ageInDays(s.latest); return age === null || age < 0 ? 'error' : age > 3 ? 'outdated' : 'current'; }
 function visibleSheets() {
   const query = $('#search').value.toLowerCase().trim();
@@ -70,7 +71,7 @@ function render() {
     const age = ageInDays(s.latest), type = status(s), initials = s.name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
     const avatarNumber = [...s.name].reduce((n, c) => n + c.charCodeAt(0), 0) % 8;
     const sourceNote = s.source === 'demo' ? 'Illustrative data' : s.source === 'google' ? 'Google Sheets · live refresh' : `${s.source.toUpperCase()} snapshot · re-upload to update`;
-    return `<tr><td class="check-cell"><input type="checkbox" data-select="${escape(s.id)}" aria-label="Select ${escape(s.name)}" ${selected.has(s.id) ? 'checked' : ''}></td><td><div class="member-cell"><span class="avatar avatar-${avatarNumber}">${escape(initials)}</span><div><strong>${escape(s.name)}</strong><small>${escape(currentView === 'team' ? `${s.role || 'Team member'} · ${s.department}` : s.role || 'Team member')}</small></div></div></td><td class="department-value"><span class="dept-pill">${escape(s.department)}</span></td><td><span class="entry-date">${escape(dateLabel(s.latest))}</span><small class="relative-date" title="${escape(sourceNote)}">${s.error ? 'Last known entry' : age === 0 ? 'Today' : age === 1 ? 'Yesterday' : `${age} days ago`}${['csv', 'xlsx'].includes(s.source) ? ' · Upload' : ''}</small></td><td><span class="status-pill ${type}">${type === 'error' ? 'Check connection' : type === 'outdated' ? `Outdated since: ${age} days` : 'Up to date'}</span>${s.error ? `<small class="error-text">${escape(s.error)}</small>` : ''}</td><td>${s.source === 'demo' ? `<button class="sheet-link demo-link" aria-label="Demo KPI for ${escape(s.name)}">${icon('sheet')}Open sheet${icon('external')}</button>` : `<a class="sheet-link" href="${escape(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escape(s.name)}’s KPI sheet in a new tab">${icon('sheet')}Open sheet${icon('external')}</a>`}</td><td class="row-actions"><button class="edit-button" data-edit="${escape(s.id)}" aria-label="Edit ${escape(s.name)}’s KPI sheet" title="Edit sheet">${icon('edit')}</button></td></tr>`;
+    return `<tr><td class="check-cell"><input type="checkbox" data-select="${escape(s.id)}" aria-label="Select ${escape(s.name)}" ${selected.has(s.id) ? 'checked' : ''}></td><td><div class="member-cell"><span class="avatar avatar-${avatarNumber}">${escape(initials)}</span><div><strong>${escape(s.name)}</strong><small>${escape(currentView === 'team' ? `${s.role || 'Team member'} · ${s.department}` : s.role || 'Team member')}</small></div></div></td><td class="department-value"><span class="dept-pill">${escape(s.department)}</span></td><td><span class="entry-date">${escape(dateLabel(s.latest))}</span><small class="relative-date" title="${escape(sourceNote)}">${!s.latest ? 'Waiting for sheet data' : s.error ? 'Last known entry' : age === 0 ? 'Today' : age === 1 ? 'Yesterday' : `${age} days ago`}${['csv', 'xlsx'].includes(s.source) ? ' · Upload' : ''}</small></td><td><span class="status-pill ${type}">${type === 'error' ? 'Check connection' : type === 'outdated' ? `Outdated since: ${age} days` : 'Up to date'}</span>${s.error ? `<small class="error-text">${escape(s.error)}</small>` : ''}</td><td>${s.source === 'demo' ? `<button class="sheet-link demo-link" aria-label="Demo KPI for ${escape(s.name)}">${icon('sheet')}Open sheet${icon('external')}</button>` : `<a class="sheet-link" href="${escape(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escape(s.name)}’s KPI sheet in a new tab">${icon('sheet')}Open sheet${icon('external')}</a>`}</td><td class="row-actions"><button class="edit-button" data-edit="${escape(s.id)}" aria-label="Edit ${escape(s.name)}’s KPI sheet" title="Edit sheet">${icon('edit')}</button></td></tr>`;
   }).join('');
   $('#empty-state').hidden = visible.length > 0;
   $('#empty-state h3').textContent = total ? 'No matching sheets' : 'Your whole team. One place.';

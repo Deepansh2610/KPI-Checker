@@ -4,6 +4,18 @@ Last updated: December 28, 2026, 21:08 IST (+05:30).
 
 This is the starting point for a new agent session. Read this file, then `README.md`, then the source relevant to the next request. This document records the implementation and verification performed in the original conversation; inspect the live workspace before assuming that deployment, Git, process, or browser state is still the same.
 
+## Latest implementation update — built-in team connections
+
+This section supersedes the historical demo-first and browser-only roster descriptions below.
+
+- User supplied seven Google Sheet tab links and requested database-free defaults on every browser/device. Implemented in `public/team.js`: Danny Machado (1243406717), Joao Silva (1854242615), Antonio Cruz (2022912166), Luis Dornelas (636593985), Florencia Viale (1917264129), Danila Perez (663005756), Gabriel Leao (1533273961), all in spreadsheet `1o7ir1azRbf2YnFRO3S-Fyghs0Xk9nzLkcTyEyMuN5Xs`.
+- New browsers and unavailable/corrupt storage fall back to this real roster, not illustrative data. Existing demos are replaced. Existing real workspaces merge missing tabs once per `TEAM_VERSION`, matching canonical spreadsheet ID + gid and preserving local records/settings. Dashboard edits/removals remain local and survive reloads. Code roster changes require a version bump and redeploy; migrations add missing tabs, not delete/overwrite existing records.
+- Defaults: `Date` column, MDY, department `Team`, no invented latest date. Initial dates display `Not checked yet` / `Waiting for sheet data`. Failed refreshes retain connections without a cached date, including across reloads. Existing initial/periodic/manual refresh paths handle all defaults.
+- Added `/team.js` to the local static route allowlist. Vercel serves it from `public` without configuration changes. Updated help text and README.
+- Verification: `npm.cmd test` passed **24 tests, 0 failures, 0 skips**, including four new roster/migration tests and static module serving. Browser app syntax check passed. Initial sandbox test run hit `spawn EPERM`; the approved run outside the sandbox passed.
+- No live sheet-content access or hosted verification was performed for this change. The user reports an existing Vercel deployment; this session changed local code only and did not deploy it. Redeploy to activate the built-in defaults on the hosted site. Google Sheets must remain readable without sign-in under the existing proxy design.
+- Bundled names and links are public frontend configuration at the user's request; no sheet contents or credentials were embedded. No database was added.
+
 ## What the user asked for
 
 Build a manager-facing website that tracks multiple team members’ KPI Google Sheets and makes two things easy to see:

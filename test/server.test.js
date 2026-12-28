@@ -22,6 +22,10 @@ test('serves the app and returns real 404s for unknown paths', async () => {
   const page = await fetch(base);
   assert.equal(page.status, 200);
   assert.match(await page.text(), /TeamPulse/);
+  const team = await fetch(`${base}/team.js`);
+  assert.equal(team.status, 200);
+  assert.match(team.headers.get('content-type'), /javascript/);
+  assert.match(await team.text(), /Danny Machado/);
   assert.equal((await fetch(`${base}/package.json`)).status, 404);
   assert.equal((await fetch(`${base}/missing`)).status, 404);
 });

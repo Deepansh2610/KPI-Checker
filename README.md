@@ -50,11 +50,19 @@ Do not set the Root Directory to `public`; Vercel needs the root `api/`, `lib/`,
 
 `.vercelignore` excludes the sample workbook, tests, local dependencies, environment files, and logs from CLI uploads. The sample also sits outside `public/`, so it is not a public static asset on Git deployments.
 
-After deployment, add one readable Google Sheet, refresh it, check the latest date and status, and open its link in a new tab. An invalid Google Sheet link should show a readable error. If using Excel uploads, import a small `.xlsx` and confirm its date is extracted. Relative `/api/…` URLs work on preview, production, and custom domains without configuration.
+After deployment, confirm the seven built-in team connections appear in a fresh browser, refresh them, check the latest dates and statuses, and open their links in new tabs. An invalid Google Sheet link should show a readable error. If using Excel uploads, import a small `.xlsx` and confirm its date is extracted. Relative `/api/…` URLs work on preview, production, and custom domains without configuration.
 
 The implementation follows [Vercel’s standalone Web handler API](https://vercel.com/docs/functions/functions-api-reference), [static configuration](https://vercel.com/docs/project-configuration/vercel-json), and [supported Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions). Uploads and JSON responses are limited to 4,000,000 bytes, below the default [function payload limit](https://vercel.com/docs/functions/limitations); exports with substantial JSON escaping may reach the response limit sooner.
 
-## Connect your team
+## Built-in team connections
+
+The seven Google Sheet tabs for Danny Machado, Joao Silva, Antonio Cruz, Luis Dornelas, Florencia Viale, Danila Perez, and Gabriel Leao are configured in `public/team.js`. Every new browser or device starts with these connections and refreshes their dates automatically. No database or environment variables are needed. Deploy the updated code to Vercel for this behavior to reach the hosted website.
+
+Existing demo workspaces are replaced automatically. Existing real workspaces get missing connections once, matched by spreadsheet ID and tab `gid` to avoid duplicates while preserving saved settings and cached dates. Entries have no cached date until a successful refresh; failed fetches keep the connection and show an error. All defaults use the `Date` column and MDY format, with department `Team` because no departments were supplied.
+
+To change the shared roster, edit `public/team.js`, increment `TEAM_VERSION`, and redeploy. Each version adds missing tabs to existing real workspaces; it preserves local records and settings, so removing a roster entry from code does not delete it from an existing browser. Edits, additions, and removals made through the dashboard apply only to that browser and survive reloads. A fresh browser always gets the configured team. The bundled names and links are visible to anyone who can access the website's source; Google sharing permissions still control access to sheet contents.
+
+## Connect additional sheets
 
 Use **Add KPI sheet**, enter the team member’s name, department, and original Google Sheet URL. The default date column is **Date** and the default numeric date format is **Month / Day / Year**, matching the supplied sample. The expected headers are Date, Company/Project, Task Type, Task, URL to task, Completed, and Notes. Only the Date column is needed for freshness.
 
@@ -74,8 +82,8 @@ The original `sample-KPI.xlsx` is headerless, with dates in the first column. Us
 
 ## Scope
 
-The first launch uses clearly labelled illustrative demo data. Connecting the first real sheet replaces the demo team. Sheet metadata is stored in this browser’s localStorage; there is no account system or shared backend database. Search, department/status filters, editing, bulk removal, and team views are included. Fonts are optional Google Fonts with local fallbacks.
+The first launch uses the built-in team connections. Browser-specific metadata and cached dates are stored in localStorage; there is no account system or backend database. Search, department/status filters, editing, bulk removal, and team views are included. Fonts are optional Google Fonts with local fallbacks.
 
 The local development server binds to `127.0.0.1`; the deployed application uses Vercel Functions. The Google Sheets proxy only accepts canonical HTTPS Google Sheets links. The HTTPS upload origin check automatically uses the current preview, production, or custom domain. API responses are not cached, and static responses include basic browser security headers.
 
-Deployment does not add accounts or shared storage. Each browser has its own sheet list; a list created on localhost does not automatically appear on your Vercel domain. Google Sheets must still be readable without sign-in. Shared manager accounts, cross-device storage, and access to private Google Sheets would require a separate authentication/database integration.
+The built-in roster is shared through deployed code. Additional connections and dashboard edits on localhost or another browser do not sync to the Vercel domain or other devices. Google Sheets must still be readable without sign-in; authenticated access and account-based synchronization are not implemented.
