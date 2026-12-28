@@ -2,6 +2,8 @@
 
 A manager dashboard for tracking the freshness of team members’ KPI Google Sheets.
 
+For a new agent session, start with [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md). It records the requirements, functionality, architecture, progress, verification, deployment status, and remaining limitations.
+
 Uses Node.js 24, pinned in `package.json` and `.nvmrc`. Install and run locally:
 
 ```powershell
